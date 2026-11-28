@@ -559,6 +559,7 @@ function editJob(lead) {
   clearFieldError(refs.jobError);
   refs.jobPanel.hidden = false;
   revealAndFocus(refs.jobDate);
+  announce(`${lead.job ? "Rescheduling" : "Scheduling"} job for ${lead.customerName}.`);
 }
 
 function closeJobEditor() {
@@ -592,6 +593,7 @@ function editRepeat(lead) {
   refs.removeRepeatButton.hidden = !lead.job.repeatDate;
   refs.repeatPanel.hidden = false;
   revealAndFocus(refs.repeatDate);
+  announce(`Planning repeat follow-up for ${lead.customerName}.`);
 }
 
 function closeRepeatEditor() {
@@ -632,6 +634,7 @@ function editQuote(lead) {
   clearFieldError(refs.quoteError);
   refs.quotePanel.hidden = false;
   revealAndFocus(refs.quoteAmount);
+  announce(`${lead.quote ? "Editing" : "Preparing"} quote for ${lead.customerName}.`);
 }
 
 function closeQuoteEditor() {

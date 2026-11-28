@@ -148,7 +148,7 @@
                 <p class="section-subtitle">A few details are enough to start.</p>
               </div>
             </div>
-            <form id="leadForm" novalidate>
+            <form id="leadForm" aria-labelledby="formTitle" novalidate>
               <input id="leadId" type="hidden">
               <div class="form-grid">
                 <label class="full" for="customerName">Customer name <span class="required">Required</span>
@@ -203,7 +203,7 @@
               <p class="section-subtitle">Save a draft, then record when it was sent and what the customer decided.</p>
             </div>
           </div>
-          <form id="quoteForm" novalidate>
+          <form id="quoteForm" aria-labelledby="quoteTitle" novalidate>
             <input id="quoteLeadId" type="hidden">
             <div class="form-grid">
               <label for="quoteAmount">Quoted price (USD) <span class="required">Required</span>
@@ -237,7 +237,7 @@
               <p class="section-subtitle">Choose the visit date after the customer accepts the quote.</p>
             </div>
           </div>
-          <form id="jobForm" novalidate>
+          <form id="jobForm" aria-labelledby="jobTitle" novalidate>
             <input id="jobLeadId" type="hidden">
             <div class="form-grid">
               <label for="jobDate">Visit date <span class="required">Required</span>
@@ -260,7 +260,7 @@
               <p class="section-subtitle">Choose when to ask about another visit. This is a reminder in this browser; no message is sent.</p>
             </div>
           </div>
-          <form id="repeatForm" novalidate>
+          <form id="repeatForm" aria-labelledby="repeatTitle" novalidate>
             <input id="repeatLeadId" type="hidden">
             <div class="form-grid">
               <label for="repeatDate">Follow up on <span class="required">Required</span>

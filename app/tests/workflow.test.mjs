@@ -127,26 +127,35 @@ test("sample inquiry reaches a saved repeat follow-up", async (t) => {
 
 test("saving and canceling editors returns focus to a visible request", async (t) => {
   const page = await openWorkspace(t);
+  assert.equal(await page.getByRole("form", { name: "Add an inquiry" }).count(), 1);
   await page.locator("#dueList button").first().click();
   await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-1"]');
 
-  await page.getByRole("button", { name: "Edit details for Morgan Ellis" }).click();
+  await page.getByRole("button", { name: "Edit details for Morgan Ellis" }).focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.getByRole("form", { name: "Edit Morgan Ellis" }).count(), 1);
   await assertFocusedInViewport(page, "#customerName");
   await page.locator("#cancelEditButton").click();
   await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-1"]');
 
   await page.getByRole("button", { name: "Prepare quote for Morgan Ellis" }).click();
+  assert.equal(await page.getByRole("form", { name: "Prepare quote for Morgan Ellis" }).count(), 1);
+  assert.equal(await page.locator("#liveStatus").textContent(), "Preparing quote for Morgan Ellis.");
   await assertFocusedInViewport(page, "#quoteAmount");
   await page.locator("#cancelQuoteButton").click();
   await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-1"]');
 
   await page.getByRole("button", { name: "Reschedule job for Priya Shah" }).click();
+  assert.equal(await page.getByRole("form", { name: "Reschedule job for Priya Shah" }).count(), 1);
+  assert.equal(await page.locator("#liveStatus").textContent(), "Rescheduling job for Priya Shah.");
   await assertFocusedInViewport(page, "#jobDate");
   await page.locator("#cancelJobButton").click();
   await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-3"]');
 
   await page.getByRole("button", { name: "Mark job completed for Priya Shah" }).click();
   await page.getByRole("button", { name: "Plan repeat follow-up for Priya Shah" }).click();
+  assert.equal(await page.getByRole("form", { name: "Repeat follow-up for Priya Shah" }).count(), 1);
+  assert.equal(await page.locator("#liveStatus").textContent(), "Planning repeat follow-up for Priya Shah.");
   await assertFocusedInViewport(page, "#repeatDate");
   await page.locator("#cancelRepeatButton").click();
   await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-3"]');
