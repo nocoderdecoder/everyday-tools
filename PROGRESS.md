@@ -2,6 +2,12 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-11-28 — named workflow editors
+
+- Inquiry, quote, job, and repeat editors now expose their visible customer-specific heading as the form's accessible name. Opening quote, job, and repeat editors also announces whose work is being edited, matching the existing inquiry announcement.
+- Extended the headless workflow check to verify the form names, customer announcements, and keyboard activation of an Edit details action. All four browser tests passed. Inspected headless screenshots at 375×812, 768×1024, and 1440×900 with a long sample name; the focused field stayed visible and no horizontal overflow was found.
+- Next milestone: manual screen-reader review of the full inquiry-to-repeat and backup paths, followed by a data lifecycle and recovery design.
+
 ## 2026-11-27 — visible focus on opening workflow steps
 
 - Opening an inquiry, quote, job, or repeat editor now scrolls the focused field into view immediately. Overview request shortcuts and the filtered-list reset also reveal their focused destination without a delayed scroll.
