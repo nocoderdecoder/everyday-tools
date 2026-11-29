@@ -706,6 +706,13 @@ function exportBackup() {
   }
 }
 
+function backupExportLabel(value) {
+  if (typeof value !== "string") return "Export time unavailable";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime()) || date.toISOString() !== value) return "Export time unavailable";
+  return `Exported ${new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(date)}`;
+}
+
 async function previewImport() {
   pendingImport = null;
   refs.importButton.disabled = true;
@@ -725,7 +732,7 @@ async function previewImport() {
   refs.importButton.disabled = false;
   const counts = Object.keys(STATUS_LABELS).map((status) =>
     `${payload.leads.filter((lead) => lead.status === status).length} ${status}`).join(", ");
-  setDataStatus(`Ready to import ${payload.leads.length} request${payload.leads.length === 1 ? "" : "s"} (${counts}). This will replace ${leads.length} current request${leads.length === 1 ? "" : "s"}. Export a copy of your current requests first if you want to keep them.`);
+  setDataStatus(`Ready to import ${payload.leads.length} request${payload.leads.length === 1 ? "" : "s"} from ${file.name}. ${backupExportLabel(payload.exportedAt)}. (${counts}). This will replace ${leads.length} current request${leads.length === 1 ? "" : "s"}. Export a copy of your current requests first if you want to keep them.`);
 }
 
 function importBackup() {

@@ -225,7 +225,18 @@ test("backup preview rejects invalid files and cancellation keeps current reques
   await page.locator("#importFile").setInputFiles(validFile);
   await page.waitForFunction(() => !document.querySelector("#importButton").disabled);
   assert.equal(await page.getByRole("button", { name: "Import backup" }).isEnabled(), true);
-  assert.match(await page.locator("#dataStatus").textContent(), /replace 4 current requests/);
+  const preview = await page.locator("#dataStatus").textContent();
+  assert.match(preview, /sample-backup\.json/);
+  assert.match(preview, /Exported /);
+  assert.match(preview, /replace 4 current requests/);
+
+  const { exportedAt, ...olderBackup } = exported;
+  assert.equal(typeof exportedAt, "string");
+  await page.locator("#importFile").setInputFiles({
+    name: "older-backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(olderBackup)),
+  });
+  await page.waitForFunction(() => !document.querySelector("#importButton").disabled);
+  assert.match(await page.locator("#dataStatus").textContent(), /older-backup\.json\. Export time unavailable/);
 
   await page.locator("#importFile").setInputFiles({
     name: "broken-backup.json", mimeType: "application/json", buffer: Buffer.from('{"schema":1,"leads":[{}]}'),
