@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-11-29 — safer backup identification and recovery plan
+
+- Restore preview now names the selected backup and shows its export time when present. Older valid backups without that metadata remain importable and clearly say the time is unavailable; replacement counts and confirmation remain in place.
+- Added a plain-language data lifecycle and recovery plan covering current browser-local limits, device loss, failed saves, invalid or older backups, interruption, deletion, and decisions needed before real customer records.
+- All four headless workflow tests passed, including the new preview and older-file assertions. JavaScript syntax and whitespace checks passed. Inspected headless preview screenshots at 375×812, 768×1024, and 1440×900 with a long filename; no horizontal overflow or clipped import control was found.
+- Next milestone: specify the minimum account/workspace access model and add recovery checks where this plan identifies concrete risks. A manual screen-reader review remains open.
+
 ## 2026-11-28 — named workflow editors
 
 - Inquiry, quote, job, and repeat editors now expose their visible customer-specific heading as the form's accessible name. Opening quote, job, and repeat editors also announces whose work is being edited, matching the existing inquiry announcement.
