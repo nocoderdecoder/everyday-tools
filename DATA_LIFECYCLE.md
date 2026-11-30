@@ -17,7 +17,7 @@ The original Everyday Tools collection has separate browser data. Its storage ke
 ## Intended real-data lifecycle
 
 1. **Capture:** Collect only the customer name, one way to reply, service request, quote, job date, and follow-up details needed for the workflow. Explain where the data is stored before the first real record is entered.
-2. **Save and access:** A signed-in owner should see only their workspace. Any future team member should receive an explicit role and only the access needed for their work. Design the account and workspace model before implementing shared storage.
+2. **Save and access:** A signed-in owner should see only their workspace. Any future team member should receive an explicit role and only the access needed for their work. The proposed [owner-first access model](ACCESS_MODEL.md) defines the minimum boundary to test before implementing shared storage.
 3. **Protect:** Use secure transport and protected storage for any hosted version. Keep secrets out of downloaded backups and repository files. The owner needs a clear explanation that an exported JSON file contains customer details and must be stored privately.
 4. **Recover:** Define an automatic backup schedule, restore point, retention period, and tested device-loss path before a pilot. A new device must be able to recover the last confirmed saved state without relying on the lost device. State the maximum possible data loss in plain language.
 5. **Correct and remove:** Let the owner correct a request, export their data, and remove a customer record. Define how removal affects backups and any later shared storage. Deletion and retention rules must be decided before collecting real records.

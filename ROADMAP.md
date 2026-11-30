@@ -19,8 +19,8 @@ The first customer is a solo residential cleaning provider. The next delivery sl
 
 1. Review the inquiry, quote, job, repeat, and backup paths with a screen reader and keyboard; fix issues found.
 2. [x] Write a plain-language [data lifecycle and recovery plan](DATA_LIFECYCLE.md) for real customer records, including what happens after device loss. The plan defines the required checks; implementation and decisions remain ahead.
-3. Specify a minimum account and workspace permission model before adding shared or hosted storage.
-4. Add targeted regression checks for data recovery and destructive actions where the design reveals risk. Backup preview now identifies the file and export time when available; device-loss and interrupted-operation cases remain future gates.
+3. [x] Specify a minimum [account and workspace permission model](ACCESS_MODEL.md) before adding shared or hosted storage. It is a design only; authentication, hosting, and real-data access remain unimplemented.
+4. Add targeted regression checks for data recovery and destructive actions where the design reveals risk. Backup preview identifies the file and export time when available, and a new check protects unreadable saved data and the original collection during reset. Device-loss and interrupted-operation cases remain future gates.
 5. Tighten first-visit instructions and empty states after the accessibility review.
 6. Prepare a short, owner-approved research plan that tests the four product assumptions with cleaning providers.
 7. Hold a pilot-readiness decision on privacy, access, recovery, hosting cost, and outreach before any real-user trial.

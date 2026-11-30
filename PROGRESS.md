@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-11-30 — owner-first access design and scoped recovery check
+
+- Defined a proposed first real-data access model: one owner and one workspace, explicit workspace membership checks, owner-only backup and destructive actions, lost-device and account-recovery flows, and cross-workspace test cases. This is design work; no account, hosting, or real-data feature was enabled.
+- Added a headless regression check showing that unreadable prototype data remains untouched until Start fresh is confirmed. Canceling keeps it; confirming writes an empty prototype workspace and leaves the original Everyday Tools `dailyFocus` data intact.
+- All five headless workflow tests passed after the new check. JavaScript syntax and whitespace checks passed. No frontend layout changed, so visual QA was not needed for this slice.
+- Next milestone: test a failed-save recovery path and refine the pilot gate. Manual screen-reader review remains open.
+
 ## 2026-11-29 — safer backup identification and recovery plan
 
 - Restore preview now names the selected backup and shows its export time when present. Older valid backups without that metadata remain importable and clearly say the time is unavailable; replacement counts and confirmation remain in place.
