@@ -261,3 +261,32 @@ test("backup preview rejects invalid files and cancellation keeps current reques
   assert.equal(await page.locator(".lead-card").count(), 3);
   assert.equal(await page.getByRole("heading", { name: "Jordan Test" }).count(), 0);
 });
+
+test("unreadable saved data is preserved until a scoped reset is confirmed", async (t) => {
+  const page = await openWorkspace(t);
+  const unreadable = "{broken prototype data";
+  await page.evaluate((raw) => {
+    localStorage.setItem("serviceBusinessOS.leads.v1", raw);
+    localStorage.setItem("dailyFocus", '["Keep the original tools"]');
+  }, unreadable);
+  await page.reload();
+
+  assert.equal(await page.locator(".lead-card").count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Start fresh" }).isVisible(), true);
+  assert.match(await page.locator("#dataStatus").textContent(), /Saved data could not be read/);
+  assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), unreadable);
+
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Start fresh" }).click();
+  assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), unreadable);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Start fresh" }).click();
+  const saved = await page.evaluate(() => ({
+    prototype: JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")),
+    originalTools: localStorage.getItem("dailyFocus"),
+  }));
+  assert.deepEqual(saved.prototype, { schema: 1, leads: [] });
+  assert.equal(saved.originalTools, '["Keep the original tools"]');
+  assert.equal(await page.getByRole("button", { name: "Start fresh" }).isHidden(), true);
+});
