@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-02 — follow-ups without dates stay visible
+
+- Open new or quoted requests without a follow-up date now appear in the owner overview, on their request cards, and under a No date pipeline filter. Overview shortcuts jump to the request; the full-list action appears when more than three need dates. Closed and booked work is excluded from this cue.
+- Added headless checks for an empty No date view, one undated inquiry, four undated requests, overview navigation, the full-list filter, and removal from the queue after assigning a date. All seven workflow tests passed.
+- Inspected headless screenshots at 375×812, 768×1024, and 1440×900 with four long sample names. The new section and filter wrapped without horizontal overflow or clipped controls.
+- Next milestone: finish the manual screen-reader review and prepare a private-pilot decision checklist. Customer demand remains unvalidated; the next hypothesis review is due by December 27.
+
 ## 2026-12-01 — honest failed-save recovery
 
 - When browser storage rejects a save, a persistent warning explains that changes are only in the open tab and links to backup export. The app no longer announces successful saving for inquiry, quote, job, or repeat actions when persistence fails.
