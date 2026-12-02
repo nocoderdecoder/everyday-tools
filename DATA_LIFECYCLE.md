@@ -8,6 +8,7 @@ This is a design for the first real-customer version of Service Business OS, not
 | --- | --- | --- |
 | First visit | Three sample requests are saved in this browser. | Clearing browser data removes them. |
 | Edit a request | The complete request list is saved to one local storage key. | There is no cross-device copy or history. |
+| A save fails | A persistent warning says changes are only in this tab and links to backup export. The in-memory requests remain exportable. | Closing or reloading before export loses those changes; the prototype does not automatically retry a failed write. |
 | Export | A JSON file contains the requests and an export time. | The owner must keep the downloaded file safe. |
 | Import | The file is checked, then its name, export time when available, request counts, and replacement count are shown before confirmation. | Import replaces the whole list; it does not merge or undo. |
 | Unreadable saved data | The app avoids overwriting it and offers backup import or Start fresh. | Recovery depends on an earlier valid export. |
@@ -28,7 +29,7 @@ The original Everyday Tools collection has separate browser data. Its storage ke
 | Failure | Expected outcome | Verification |
 | --- | --- | --- |
 | Browser data is cleared or the device is lost | Owner signs in on another device and restores the latest available state. | Run a device-loss rehearsal with sample records. |
-| A save fails | The app says the change is unsaved and preserves an exportable copy while the session remains open. | Simulate storage/network failure and reload. |
+| A save fails | The app says the change is unsaved and preserves an exportable copy while the session remains open. | Browser-storage failure is covered in the prototype; network failure still needs testing if hosted storage is added. |
 | A backup is invalid, too large, or from another version | Current records remain untouched; the reason is explained. | Automated rejection tests. |
 | Owner selects an older backup | Show file identity, backup time, and replacement scope before confirmation. | Restore an older sample and verify the exact resulting records. |
 | Restore or deletion is interrupted | The workspace ends in either the old or new valid state, never a partial mix. | Interrupt at each operation boundary. |

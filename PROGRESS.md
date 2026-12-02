@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-01 — honest failed-save recovery
+
+- When browser storage rejects a save, a persistent warning explains that changes are only in the open tab and links to backup export. The app no longer announces successful saving for inquiry, quote, job, or repeat actions when persistence fails.
+- Added a headless regression check that forces browser storage to fail, confirms both an inquiry and quote decision stay exportable during the session, and verifies reload returns to the last saved state. All six workflow checks passed, along with JavaScript syntax and whitespace checks.
+- Inspected the warning and backup control in isolated headless screenshots at 375×812, 768×1024, and 1440×900 with a long sample name. Narrowed the desktop warning after spotting overlap with a form button; the final views showed no horizontal overflow or blocked backup action.
+- Next milestone: finish the manual screen-reader review and define a private-pilot decision checklist. Hosted recovery remains a later design and approval gate.
+
 ## 2026-11-30 — owner-first access design and scoped recovery check
 
 - Defined a proposed first real-data access model: one owner and one workspace, explicit workspace membership checks, owner-only backup and destructive actions, lost-device and account-recovery flows, and cross-workspace test cases. This is design work; no account, hosting, or real-data feature was enabled.
