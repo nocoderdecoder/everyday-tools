@@ -71,6 +71,11 @@ test("sample inquiry reaches a saved repeat follow-up", async (t) => {
   const newCard = page.getByRole("article", { name: `${customer}, Deep clean, New inquiry` });
   assert.equal(await newCard.count(), 1);
   await assertFocusedInViewport(page, ".lead-card");
+  assert.match(await newCard.textContent(), /No follow-up date set/);
+  assert.equal(await page.locator("#undatedSection").isVisible(), true);
+  await page.getByRole("button", { name: "No date", exact: true }).click();
+  assert.equal(await page.locator(".lead-card").count(), 1);
+  await page.getByRole("button", { name: "All", exact: true }).click();
 
   await page.locator("#leadSearch").fill("no matching customer");
   assert.equal(await page.getByRole("heading", { name: "No matching requests." }).isVisible(), true);
@@ -120,9 +125,41 @@ test("sample inquiry reaches a saved repeat follow-up", async (t) => {
   });
   assert.equal(saved.leads[0].job.status, "completed");
   assert.equal(saved.leads[0].job.repeatDate, repeatDate);
+  assert.equal(await page.locator("#undatedSection").isHidden(), true);
   await page.getByRole("button", { name: "Due", exact: true }).click();
   assert.equal(await page.locator(".lead-card").count(), 1);
   assert.match(await page.locator(".lead-card").textContent(), /Repeat follow-up due/);
+});
+
+test("overview surfaces every open request missing a follow-up date", async (t) => {
+  const page = await openWorkspace(t);
+  await page.getByRole("button", { name: "No date", exact: true }).click();
+  assert.equal(await page.getByRole("heading", { name: "No requests missing dates." }).isVisible(), true);
+  await page.getByRole("button", { name: "Show all requests" }).click();
+  await page.evaluate(() => {
+    const key = "serviceBusinessOS.leads.v1";
+    const payload = JSON.parse(localStorage.getItem(key));
+    payload.leads = Array.from({ length: 4 }, (_, index) => ({
+      ...payload.leads[0], id: `missing-date-${index}`, customerName: `Sample Customer ${index + 1}`,
+      followUpDate: "", quote: null, job: null,
+    }));
+    localStorage.setItem(key, JSON.stringify(payload));
+  });
+  await page.reload();
+  assert.equal(await page.locator("#undatedSection").isVisible(), true);
+  assert.equal(await page.locator("#undatedList button").count(), 3);
+  await page.locator("#undatedList button").first().click();
+  await assertFocusedInViewport(page, '.lead-card[data-lead-id="missing-date-0"]');
+  await page.locator("#viewUndatedButton").click();
+  await assertFocusedInViewport(page, "#pipelineTitle");
+  assert.equal(await page.getByRole("button", { name: "No date", exact: true }).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator(".lead-card").count(), 4);
+
+  await page.getByRole("button", { name: "Edit details for Sample Customer 1" }).click();
+  await page.locator("#followUpDate").fill(dateOffset(2));
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "No date", exact: true }).click();
+  assert.equal(await page.locator(".lead-card").count(), 3);
 });
 
 test("saving and canceling editors returns focus to a visible request", async (t) => {

@@ -37,6 +37,9 @@ const refs = {
   dueCount: document.querySelector("#dueCount"),
   dueList: document.querySelector("#dueList"),
   visitList: document.querySelector("#visitList"),
+  undatedSection: document.querySelector("#undatedSection"),
+  undatedList: document.querySelector("#undatedList"),
+  viewUndatedButton: document.querySelector("#viewUndatedButton"),
   viewDueButton: document.querySelector("#viewDueButton"),
   viewBookedButton: document.querySelector("#viewBookedButton"),
   overviewPanel: document.querySelector(".overview-panel"),
@@ -265,6 +268,7 @@ function buildLeadCard(lead) {
     const due = lead.followUpDate <= localIsoDate();
     meta.append(makeElement("span", due ? "due-label" : "", `${due ? "Follow up due" : "Follow up"} ${readableDate(lead.followUpDate)}`));
   }
+  if (needsFollowUpDate(lead)) meta.append(makeElement("span", "due-label", "No follow-up date set"));
   card.append(meta);
   if (lead.leadNotes) card.append(makeElement("p", "lead-note", lead.leadNotes));
   if (lead.quote) {
@@ -324,6 +328,10 @@ function followUpDueDate(lead, today) {
   return "";
 }
 
+function needsFollowUpDate(lead) {
+  return (lead.status === "new" || lead.status === "quoted") && !lead.followUpDate;
+}
+
 function overviewItem(lead, detail) {
   const item = document.createElement("li");
   const button = makeElement("button", "overview-item");
@@ -339,6 +347,7 @@ function renderOverview(due, today) {
     followUpDueDate(a, today).localeCompare(followUpDueDate(b, today)) || a.customerName.localeCompare(b.customerName));
   const visits = leads.filter((lead) => lead.job?.status === "scheduled")
     .sort((a, b) => a.job.scheduledDate.localeCompare(b.job.scheduledDate) || a.customerName.localeCompare(b.customerName));
+  const undated = leads.filter(needsFollowUpDate).sort((a, b) => a.customerName.localeCompare(b.customerName));
   refs.dueList.replaceChildren(...sortedDue.slice(0, 3).map((lead) => {
     const date = followUpDueDate(lead, today);
     const kind = lead.job?.repeatDate === date ? "Repeat follow-up" : "Inquiry follow-up";
@@ -352,6 +361,9 @@ function renderOverview(due, today) {
   if (!visits.length) refs.visitList.append(makeElement("li", "overview-empty", "No visits booked yet."));
   refs.viewDueButton.hidden = sortedDue.length <= 3;
   refs.viewBookedButton.hidden = visits.length <= 3;
+  refs.undatedSection.hidden = undated.length === 0;
+  refs.undatedList.replaceChildren(...undated.slice(0, 3).map((lead) => overviewItem(lead, `${lead.serviceType} · No follow-up date set`)));
+  refs.viewUndatedButton.hidden = undated.length <= 3;
 }
 
 function render() {
@@ -364,7 +376,7 @@ function render() {
 
   const query = refs.leadSearch.value.trim().toLocaleLowerCase();
   const visible = leads.filter((lead) => {
-    const statusMatch = activeStatus === "all" || (activeStatus === "due" ? Boolean(followUpDueDate(lead, today)) : lead.status === activeStatus);
+    const statusMatch = activeStatus === "all" || (activeStatus === "due" ? Boolean(followUpDueDate(lead, today)) : activeStatus === "undated" ? needsFollowUpDate(lead) : lead.status === activeStatus);
     const searchable = `${lead.customerName} ${lead.serviceType} ${lead.leadNotes} ${lead.customerEmail} ${lead.customerPhone} ${lead.quote?.scope || ""}`.toLocaleLowerCase();
     return statusMatch && searchable.includes(query);
   }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -383,6 +395,9 @@ function render() {
   } else if (activeStatus === "due") {
     refs.emptyTitle.textContent = "No follow-ups due.";
     refs.emptyMessage.textContent = "You're caught up for now. Upcoming follow-ups stay on their request cards.";
+  } else if (activeStatus === "undated") {
+    refs.emptyTitle.textContent = "No requests missing dates.";
+    refs.emptyMessage.textContent = "Every open inquiry has a follow-up date.";
   } else {
     refs.emptyTitle.textContent = activeStatus === "booked" ? "No booked jobs." : "No requests in this stage.";
     refs.emptyMessage.textContent = "Choose another status or show all requests.";
@@ -851,6 +866,7 @@ function init() {
   });
   refs.viewDueButton.addEventListener("click", () => showPipeline("due"));
   refs.viewBookedButton.addEventListener("click", () => showPipeline("booked"));
+  refs.viewUndatedButton.addEventListener("click", () => showPipeline("undated"));
   refs.leadList.addEventListener("click", handleLeadAction);
   refs.quoteForm.addEventListener("submit", handleQuoteSubmit);
   refs.quoteForm.addEventListener("input", (event) => clearFieldErrorOnInput(refs.quoteError, event));

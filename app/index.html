@@ -92,7 +92,7 @@
             <div>
               <p class="eyebrow">Owner overview</p>
               <h2 id="nextUpTitle">What needs attention next</h2>
-              <p class="section-subtitle">Due follow-ups and booked visits, ordered by date.</p>
+              <p class="section-subtitle">Due follow-ups, booked visits, and requests needing a follow-up date.</p>
             </div>
           </div>
           <div class="overview-grid">
@@ -105,6 +105,16 @@
               <h3>Booked visits</h3>
               <ul id="visitList" class="overview-list"></ul>
               <button id="viewBookedButton" class="overview-link" type="button" hidden>View all booked visits</button>
+            </div>
+          </div>
+          <div id="undatedSection" class="overview-missing" hidden>
+            <div>
+              <h3>Needs a follow-up date</h3>
+              <p>Open requests without a date will not appear in Due.</p>
+            </div>
+            <div>
+              <ul id="undatedList" class="overview-list"></ul>
+              <button id="viewUndatedButton" class="overview-link" type="button" hidden>View all requests without dates</button>
             </div>
           </div>
         </section>
@@ -128,6 +138,7 @@
                 <div class="filter-row">
                   <button type="button" class="filter is-active" data-status="all" aria-pressed="true">All</button>
                   <button type="button" class="filter" data-status="due" aria-pressed="false">Due</button>
+                  <button type="button" class="filter" data-status="undated" aria-pressed="false">No date</button>
                   <button type="button" class="filter" data-status="new" aria-pressed="false">New</button>
                   <button type="button" class="filter" data-status="quoted" aria-pressed="false">Quoted</button>
                   <button type="button" class="filter" data-status="booked" aria-pressed="false">Booked</button>

@@ -146,6 +146,9 @@ body.has-save-warning .main-content { padding-bottom: 170px; }
 .overview-item span { color: var(--muted); font-size: .8rem; }
 .overview-empty { padding: 10px 0; color: var(--muted); font-size: .85rem; }
 .overview-link { min-height: 44px; margin-top: 4px; padding: 7px 0; border: 0; background: transparent; color: var(--green); font-size: .84rem; font-weight: 750; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.overview-missing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.overview-missing h3 { margin-bottom: 4px; }
+.overview-missing p { margin-bottom: 0; color: var(--muted); font-size: .85rem; }
 .workspace-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .95fr); align-items: start; gap: 18px; }
 .panel, .data-panel { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); scroll-margin-top: 20px; }
 .section-heading { display: flex; align-items: start; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
@@ -219,6 +222,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   .sidebar-bottom { display: none; }
   .main-content { padding: 25px 16px 58px; }
   .page-header { align-items: start; }
+  .overview-missing { grid-template-columns: 1fr; }
 }
 @media (max-width: 540px) {
   .getting-started { padding: 0 16px; }
