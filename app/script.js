@@ -47,6 +47,7 @@ const refs = {
   startFreshButton: document.querySelector("#startFreshButton"),
   dataStatus: document.querySelector("#dataStatus"),
   liveStatus: document.querySelector("#liveStatus"),
+  saveWarning: document.querySelector("#saveWarning"),
   prototypeNotice: document.querySelector(".prototype-notice p"),
   gettingStarted: document.querySelector("#gettingStarted"),
   quotePanel: document.querySelector("#quotePanel"),
@@ -147,14 +148,21 @@ function showSavedNotice() {
 }
 
 function persist() {
-  if (!storageAvailable) return false;
+  if (!storageAvailable) {
+    refs.saveWarning.hidden = false;
+    document.body.classList.add("has-save-warning");
+    return false;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ schema: 1, leads }));
+    refs.saveWarning.hidden = true;
+    document.body.classList.remove("has-save-warning");
     return true;
   } catch {
     storageAvailable = false;
     showStorageIssue();
-    announce("Browser storage is unavailable. Export a backup before leaving.");
+    refs.saveWarning.hidden = false;
+    document.body.classList.add("has-save-warning");
     return false;
   }
 }
@@ -493,13 +501,13 @@ function handleSubmit(event) {
   };
   if (existing) leads = leads.map((item) => item.id === existing.id ? lead : item);
   else leads.unshift(lead);
-  persist();
+  const saved = persist();
   refs.leadSearch.value = "";
   activeStatus = "all";
   updateFilters();
   render();
   resetForm();
-  announce(existing ? `${customerName} updated.` : `${customerName} added to the pipeline.`);
+  if (saved) announce(existing ? `${customerName} updated.` : `${customerName} added to the pipeline.`);
   returnToLead(lead.id);
 }
 
@@ -533,8 +541,8 @@ function handleLeadAction(event) {
     if (lead.job?.status !== "scheduled") return;
     lead.job.status = "completed";
     lead.status = "closed";
-    persist(); render();
-    announce(`${lead.customerName}'s job marked completed.`);
+    const saved = persist(); render();
+    if (saved) announce(`${lead.customerName}'s job marked completed.`);
     returnToLead(lead.id);
     return;
   }
@@ -543,9 +551,9 @@ function handleLeadAction(event) {
     lead.quote.status = button.dataset.action;
     if (button.dataset.action === "declined") lead.status = "closed";
     else if (lead.status !== "booked") lead.status = "quoted";
-    persist();
+    const saved = persist();
     render();
-    announce(`${lead.customerName}'s quote ${button.dataset.action}.`);
+    if (saved) announce(`${lead.customerName}'s quote ${button.dataset.action}.`);
     returnToLead(lead.id);
     return;
   }
@@ -580,8 +588,8 @@ function handleJobSubmit(event) {
   }
   lead.job = { scheduledDate, status: "scheduled" };
   lead.status = "booked";
-  persist(); render(); closeJobEditor();
-  announce(`${lead.customerName}'s job booked for ${readableDate(scheduledDate)}.`);
+  const saved = persist(); render(); closeJobEditor();
+  if (saved) announce(`${lead.customerName}'s job booked for ${readableDate(scheduledDate)}.`);
 }
 
 function editRepeat(lead) {
@@ -613,16 +621,16 @@ function handleRepeatSubmit(event) {
     return;
   }
   lead.job.repeatDate = date;
-  persist(); render(); closeRepeatEditor();
-  announce(`Repeat follow-up saved for ${lead.customerName} on ${readableDate(date)}.`);
+  const saved = persist(); render(); closeRepeatEditor();
+  if (saved) announce(`Repeat follow-up saved for ${lead.customerName} on ${readableDate(date)}.`);
 }
 
 function removeRepeat() {
   const lead = leads.find((item) => item.id === refs.repeatLeadId.value);
   if (!lead?.job?.repeatDate) return;
   delete lead.job.repeatDate;
-  persist(); render(); closeRepeatEditor();
-  announce(`Repeat follow-up removed for ${lead.customerName}.`);
+  const saved = persist(); render(); closeRepeatEditor();
+  if (saved) announce(`Repeat follow-up removed for ${lead.customerName}.`);
 }
 
 function editQuote(lead) {
@@ -673,7 +681,7 @@ function handleQuoteSubmit(event) {
     else if (lead.quote.status === "sent" || (lead.quote.status === "accepted" && lead.status !== "booked")) lead.status = "quoted";
     else if (lead.status === "closed" || lead.status === "quoted") lead.status = "new";
   }
-  persist();
+  const saved = persist();
   refs.quotePanel.hidden = true;
   refs.quoteLeadId.value = "";
   refs.jobPanel.hidden = true;
@@ -684,7 +692,7 @@ function handleQuoteSubmit(event) {
   activeStatus = "all";
   updateFilters();
   render();
-  announce(`${QUOTE_LABELS[lead.quote.status]} saved for ${lead.customerName}.`);
+  if (saved) announce(`${QUOTE_LABELS[lead.quote.status]} saved for ${lead.customerName}.`);
   returnToLead(lead.id);
 }
 

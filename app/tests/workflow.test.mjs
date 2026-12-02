@@ -290,3 +290,44 @@ test("unreadable saved data is preserved until a scoped reset is confirmed", asy
   assert.equal(saved.originalTools, '["Keep the original tools"]');
   assert.equal(await page.getByRole("button", { name: "Start fresh" }).isHidden(), true);
 });
+
+test("failed browser saves stay exportable without claiming success", async (t) => {
+  const page = await openWorkspace(t);
+  const original = await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1"));
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "serviceBusinessOS.leads.v1") throw new DOMException("Storage full", "QuotaExceededError");
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.locator("#customerName").fill("Casey Session");
+  await page.locator("#customerPhone").fill("(555) 010-0155");
+  await page.locator("#serviceType").selectOption("Standard clean");
+  await page.getByRole("button", { name: "Save inquiry" }).click();
+  assert.equal(await page.getByRole("heading", { name: "Casey Session" }).count(), 1);
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  assert.equal(await page.getByRole("alert").count(), 1);
+  assert.match(await page.locator("#saveWarning").textContent(), /only in this tab/);
+  assert.equal(await page.locator("#liveStatus").textContent(), "");
+  assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), original);
+
+  await page.getByRole("button", { name: "Mark quote accepted for Avery Jones" }).click();
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  assert.equal(await page.locator("#liveStatus").textContent(), "");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export backup" }).click(),
+  ]);
+  const exported = JSON.parse((await readFile(await download.path())).toString());
+  assert.equal(exported.leads.length, 4);
+  assert.equal(exported.leads.find((lead) => lead.customerName === "Casey Session")?.serviceType, "Standard clean");
+  assert.equal(exported.leads.find((lead) => lead.customerName === "Avery Jones")?.quote.status, "accepted");
+
+  await page.reload();
+  assert.equal(await page.getByRole("heading", { name: "Casey Session" }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Mark quote accepted for Avery Jones" }).count(), 1);
+  assert.equal(await page.locator("#saveWarning").isHidden(), true);
+});
