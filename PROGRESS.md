@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-03 — booked jobs leave the inquiry due list
+
+- Booking a job now removes its old inquiry follow-up date from the Due count, overview, filter, and request card. The booked visit stays visible; a repeat reminder can become due after the job is completed. Saved records and backup format are unchanged.
+- Added a headless regression for inquiry → accepted quote → booked job → completed job → repeat reminder. All eight workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with a long customer name and a booked request carrying an old follow-up date. No horizontal overflow or clipped controls were found.
+- Next milestone: finish the manual screen-reader review and prepare the private-pilot decision checklist. Customer demand remains unvalidated; review the hypothesis by December 27.
+
 ## 2026-12-02 — follow-ups without dates stay visible
 
 - Open new or quoted requests without a follow-up date now appear in the owner overview, on their request cards, and under a No date pipeline filter. Overview shortcuts jump to the request; the full-list action appears when more than three need dates. Closed and booked work is excluded from this cue.

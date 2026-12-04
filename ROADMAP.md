@@ -13,7 +13,7 @@ The first customer is a solo residential cleaning provider. The next delivery sl
 5. [x] Draft quotes and track accepted or declined decisions.
 6. [x] Convert an accepted quote into a scheduled job and record completion.
 7. [x] Add repeat-visit reminders and useful export/backup options. Restore now checks a selected file and previews its contents before confirmation.
-8. [ ] Complete owner overview and usability. The overview now also surfaces open requests missing a follow-up date, with a No date filter. The guide, inline field errors, navigation, named editor forms and entry announcements, visible editor and request-card focus, clear quote-decision labels, and filtered empty states are available. Headless checks cover the main inquiry-to-repeat path, undated requests, accessible form names, form errors, focus visibility, and backup restore safety. A manual screen-reader review remains.
+8. [ ] Complete owner overview and usability. The overview now also surfaces open requests missing a follow-up date, with a No date filter. Booking a job removes its old inquiry follow-up from Due while keeping a later repeat reminder eligible. The guide, inline field errors, navigation, named editor forms and entry announcements, visible editor and request-card focus, clear quote-decision labels, and filtered empty states are available. Headless checks cover the main inquiry-to-repeat path, undated requests, the booking handoff, accessible form names, form errors, focus visibility, and backup restore safety. A manual screen-reader review remains.
 
 ### Next coherent work
 
