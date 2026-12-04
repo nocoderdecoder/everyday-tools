@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-04 — research and pilot decision sheet
+
+- Added a short sample-data research plan to test the four product assumptions with up to five solo cleaning providers, subject to owner approval for outreach. It lists tasks to observe, questions to ask, evidence to record, and a decision after the reviews.
+- Added a separate real-data pilot gate covering product value, accessibility, privacy and deletion, owner access, save and recovery, operations and cost, and pilot scope. The current decision is no real-data pilot: those safeguards and customer evidence are incomplete. No outreach, hosting, paid service, or real customer data was used.
+- Linked the decision sheet from the README and roadmap. Reviewed the links, current product and safeguard plans, and Git diff; all eight existing headless workflow tests passed. No app code or visual layout changed.
+- Next milestone: manual screen-reader and keyboard review of the full workflow, then fix any issues found. Review the customer hypothesis by December 27, or sooner if approved research produces evidence.
+
 ## 2026-12-03 — booked jobs leave the inquiry due list
 
 - Booking a job now removes its old inquiry follow-up date from the Due count, overview, filter, and request card. The booked visit stays visible; a repeat reminder can become due after the job is completed. Saved records and backup format are unchanged.

@@ -22,8 +22,8 @@ The first customer is a solo residential cleaning provider. The next delivery sl
 3. [x] Specify a minimum [account and workspace permission model](ACCESS_MODEL.md) before adding shared or hosted storage. It is a design only; authentication, hosting, and real-data access remain unimplemented.
 4. Add targeted regression checks for data recovery and destructive actions where the design reveals risk. Backup preview identifies the file and export time when available; checks now protect unreadable data during reset and verify that failed browser saves remain exportable without a false success message. Device-loss and interrupted-operation cases remain future gates.
 5. Tighten first-visit instructions and empty states after the accessibility review.
-6. Prepare a short, owner-approved research plan that tests the four product assumptions with cleaning providers.
-7. Hold a pilot-readiness decision on privacy, access, recovery, hosting cost, and outreach before any real-user trial.
+6. [x] Prepare a short [sample-data research plan](PILOT_READINESS.md#step-1-sample-data-research-after-owner-approval) to test the four product assumptions with cleaning providers. Outreach still needs owner approval.
+7. Use the [pilot-readiness decision sheet](PILOT_READINESS.md#step-2-real-data-pilot-gates) to review privacy, access, recovery, hosting cost, and outreach before any real-user trial. The sheet is drafted; the evidence and owner decision remain pending.
 
 The 2026-11-27 [hypothesis review](PRODUCT.md#2026-11-27-hypothesis-review) found no customer validation yet. Reassess by 2026-12-27 or when new evidence arrives.
 
