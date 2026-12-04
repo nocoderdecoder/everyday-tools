@@ -264,7 +264,7 @@ function buildLeadCard(lead) {
 
   const meta = makeElement("div", "lead-meta");
   meta.append(makeElement("span", "", lead.customerEmail || lead.customerPhone));
-  if (lead.followUpDate && lead.status !== "closed") {
+  if (lead.followUpDate && ["new", "quoted"].includes(lead.status)) {
     const due = lead.followUpDate <= localIsoDate();
     meta.append(makeElement("span", due ? "due-label" : "", `${due ? "Follow up due" : "Follow up"} ${readableDate(lead.followUpDate)}`));
   }
@@ -323,7 +323,7 @@ function buildLeadCard(lead) {
 }
 
 function followUpDueDate(lead, today) {
-  if (lead.status !== "closed" && lead.followUpDate && lead.followUpDate <= today) return lead.followUpDate;
+  if (["new", "quoted"].includes(lead.status) && lead.followUpDate && lead.followUpDate <= today) return lead.followUpDate;
   if (lead.job?.repeatDate && lead.job.repeatDate <= today) return lead.job.repeatDate;
   return "";
 }

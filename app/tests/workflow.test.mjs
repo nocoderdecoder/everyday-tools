@@ -162,6 +162,47 @@ test("overview surfaces every open request missing a follow-up date", async (t) 
   assert.equal(await page.locator(".lead-card").count(), 3);
 });
 
+test("booking a job retires its inquiry follow-up without hiding repeat work", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => localStorage.setItem("serviceBusinessOS.leads.v1", JSON.stringify({ schema: 1, leads: [] })));
+  await page.reload();
+
+  await page.locator("#customerName").fill("Alex Sample");
+  await page.locator("#customerPhone").fill("(555) 010-0199");
+  await page.locator("#serviceType").selectOption("Standard clean");
+  await page.locator("#followUpDate").fill(dateOffset(0));
+  await page.getByRole("button", { name: "Save inquiry" }).click();
+  assert.equal(await page.locator("#dueCount").textContent(), "1");
+  assert.match(await page.locator(".lead-card").textContent(), /Follow up due/);
+
+  await page.getByRole("button", { name: "Prepare quote for Alex Sample" }).click();
+  await page.locator("#quoteAmount").fill("160");
+  await page.locator("#quoteScope").fill("Standard home cleaning visit.");
+  await page.locator("#quoteStatus").selectOption("accepted");
+  await page.getByRole("button", { name: "Save quote" }).click();
+  assert.equal(await page.locator("#dueCount").textContent(), "1");
+
+  await page.getByRole("button", { name: "Schedule job for Alex Sample" }).click();
+  await page.locator("#jobDate").fill(dateOffset(7));
+  await page.getByRole("button", { name: "Save job" }).click();
+  assert.equal(await page.locator("#dueCount").textContent(), "0");
+  assert.equal(await page.locator("#dueList").textContent(), "No follow-ups due right now.");
+  assert.match(await page.locator("#visitList").textContent(), /Alex Sample/);
+  assert.doesNotMatch(await page.locator(".lead-card").textContent(), /Follow up due/);
+  await page.getByRole("button", { name: "Due", exact: true }).click();
+  assert.equal(await page.locator(".lead-card").count(), 0);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+
+  await page.getByRole("button", { name: "Mark job completed for Alex Sample" }).click();
+  await page.getByRole("button", { name: "Plan repeat follow-up for Alex Sample" }).click();
+  await page.locator("#repeatDate").fill(dateOffset(0));
+  await page.getByRole("button", { name: "Save reminder" }).click();
+  assert.equal(await page.locator("#dueCount").textContent(), "1");
+  assert.match(await page.locator("#dueList").textContent(), /Repeat follow-up/);
+  await page.getByRole("button", { name: "Due", exact: true }).click();
+  assert.equal(await page.locator(".lead-card").count(), 1);
+});
+
 test("saving and canceling editors returns focus to a visible request", async (t) => {
   const page = await openWorkspace(t);
   assert.equal(await page.getByRole("form", { name: "Add an inquiry" }).count(), 1);
