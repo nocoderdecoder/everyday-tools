@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-05 — clearer keyboard and backup announcements
+
+- The Skip to workspace link now places keyboard focus on the main workspace, so the destination is clear before tabbing to its actions. Backup and restore messages now update one visible live status region instead of repeating the same message in two regions.
+- Added a headless regression for skip-link focus, the next Tab stop, and backup status updates. All nine workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots after skip navigation at 375×812, 768×1024, and 1440×900. The focus outline and workspace content remained visible with no horizontal overflow or clipping.
+- Next milestone: complete a manual screen-reader review of the inquiry-to-repeat and backup paths, then fix any issues found. Customer demand remains unvalidated; review the hypothesis by December 27.
+
 ## 2026-12-04 — research and pilot decision sheet
 
 - Added a short sample-data research plan to test the four product assumptions with up to five solo cleaning providers, subject to owner approval for outreach. It lists tasks to observe, questions to ask, evidence to record, and a decision after the reviews.
