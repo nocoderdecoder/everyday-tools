@@ -139,7 +139,6 @@ function announce(message) {
 
 function setDataStatus(message) {
   refs.dataStatus.textContent = message;
-  announce(message);
 }
 
 function showStorageIssue() {

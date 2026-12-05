@@ -203,6 +203,30 @@ test("booking a job retires its inquiry follow-up without hiding repeat work", a
   assert.equal(await page.locator(".lead-card").count(), 1);
 });
 
+test("skip link focuses the workspace and backup messages use one live region", async (t) => {
+  const page = await openWorkspace(t);
+  await page.keyboard.press("Tab");
+  assert.equal(await page.getByRole("link", { name: "Skip to workspace" }).evaluate((link) => document.activeElement === link), true);
+  await page.keyboard.press("Enter");
+  await assertFocusedInViewport(page, "#workspace");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.getByRole("link", { name: "+ Add inquiry" }).evaluate((link) => document.activeElement === link), true);
+
+  await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export backup" }).click(),
+  ]);
+  assert.match(await page.locator("#dataStatus").textContent(), /Backup exported with 3 requests/);
+  assert.equal(await page.locator("#dataStatus").getAttribute("role"), "status");
+  assert.equal(await page.locator("#liveStatus").textContent(), "");
+
+  await page.locator("#importFile").setInputFiles({
+    name: "invalid.json", mimeType: "application/json", buffer: Buffer.from("not json"),
+  });
+  await page.waitForFunction(() => document.querySelector("#dataStatus").textContent.includes("Could not read"));
+  assert.equal(await page.locator("#liveStatus").textContent(), "");
+});
+
 test("saving and canceling editors returns focus to a visible request", async (t) => {
   const page = await openWorkspace(t);
   assert.equal(await page.getByRole("form", { name: "Add an inquiry" }).count(), 1);
