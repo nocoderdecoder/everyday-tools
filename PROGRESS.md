@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-06 — retry a failed browser save safely
+
+- A failed browser save now offers Retry save when the workspace was read safely. If the write succeeds, the warning clears and the current session survives reload. If it still fails, the warning stays and points to backup export. Retry stays unavailable when saved data is unreadable, protecting the original bytes until import or Start fresh is confirmed.
+- Added headless checks for a temporary failure recovering on retry, a persistent failure remaining exportable, and unreadable saved data remaining untouched. All ten workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with a long sample name and a failed retry. The warning actions stayed visible and no horizontal overflow or clipping was found.
+- Next milestone: manual screen-reader review of the full workflow and backup recovery. Customer demand remains unvalidated; review the hypothesis by December 27.
+
 ## 2026-12-05 — clearer keyboard and backup announcements
 
 - The Skip to workspace link now places keyboard focus on the main workspace, so the destination is clear before tabbing to its actions. Backup and restore messages now update one visible live status region instead of repeating the same message in two regions.
