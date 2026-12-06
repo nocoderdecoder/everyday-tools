@@ -378,6 +378,14 @@ test("unreadable saved data is preserved until a scoped reset is confirmed", asy
   assert.match(await page.locator("#dataStatus").textContent(), /Saved data could not be read/);
   assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), unreadable);
 
+  await page.locator("#customerName").fill("Unstored Sample");
+  await page.locator("#customerPhone").fill("(555) 010-0133");
+  await page.locator("#serviceType").selectOption("Standard clean");
+  await page.getByRole("button", { name: "Save inquiry" }).click();
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  assert.equal(await page.locator("#retrySaveButton").isHidden(), true);
+  assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), unreadable);
+
   page.once("dialog", (dialog) => dialog.dismiss());
   await page.getByRole("button", { name: "Start fresh" }).click();
   assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), unreadable);
@@ -412,7 +420,13 @@ test("failed browser saves stay exportable without claiming success", async (t) 
   assert.equal(await page.locator("#saveWarning").isVisible(), true);
   assert.equal(await page.getByRole("alert").count(), 1);
   assert.match(await page.locator("#saveWarning").textContent(), /only in this tab/);
+  assert.equal(await page.getByRole("button", { name: "Retry save" }).isVisible(), true);
   assert.equal(await page.locator("#liveStatus").textContent(), "");
+  assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), original);
+
+  await page.getByRole("button", { name: "Retry save" }).click();
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  assert.match(await page.locator("#retrySaveStatus").textContent(), /Still not saved/);
   assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), original);
 
   await page.getByRole("button", { name: "Mark quote accepted for Avery Jones" }).click();
@@ -432,4 +446,32 @@ test("failed browser saves stay exportable without claiming success", async (t) 
   assert.equal(await page.getByRole("heading", { name: "Casey Session" }).count(), 0);
   assert.equal(await page.getByRole("button", { name: "Mark quote accepted for Avery Jones" }).count(), 1);
   assert.equal(await page.locator("#saveWarning").isHidden(), true);
+});
+
+test("retry saves session changes after a temporary storage failure", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    window.blockPrototypeWrites = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "serviceBusinessOS.leads.v1" && window.blockPrototypeWrites) throw new DOMException("Storage full", "QuotaExceededError");
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.locator("#customerName").fill("Recovery Sample");
+  await page.locator("#customerPhone").fill("(555) 010-0177");
+  await page.locator("#serviceType").selectOption("Deep clean");
+  await page.getByRole("button", { name: "Save inquiry" }).click();
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")).leads.length), 3);
+
+  await page.evaluate(() => { window.blockPrototypeWrites = false; });
+  await page.getByRole("button", { name: "Retry save" }).click();
+  assert.equal(await page.locator("#saveWarning").isHidden(), true);
+  assert.equal(await page.locator("#liveStatus").textContent(), "Changes saved in this browser.");
+  await assertFocusedInViewport(page, "#pipelineTitle");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")).leads.length), 4);
+  await page.reload();
+  assert.equal(await page.getByRole("heading", { name: "Recovery Sample" }).count(), 1);
 });

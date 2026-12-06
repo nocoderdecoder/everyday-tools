@@ -51,6 +51,8 @@ const refs = {
   dataStatus: document.querySelector("#dataStatus"),
   liveStatus: document.querySelector("#liveStatus"),
   saveWarning: document.querySelector("#saveWarning"),
+  retrySaveButton: document.querySelector("#retrySaveButton"),
+  retrySaveStatus: document.querySelector("#retrySaveStatus"),
   prototypeNotice: document.querySelector(".prototype-notice p"),
   gettingStarted: document.querySelector("#gettingStarted"),
   quotePanel: document.querySelector("#quotePanel"),
@@ -82,6 +84,7 @@ const refs = {
 let leads = [];
 let activeStatus = "all";
 let storageAvailable = true;
+let canRetrySave = false;
 let pendingImport = null;
 let firstVisit = false;
 
@@ -152,20 +155,37 @@ function showSavedNotice() {
 function persist() {
   if (!storageAvailable) {
     refs.saveWarning.hidden = false;
+    refs.retrySaveButton.hidden = !canRetrySave;
     document.body.classList.add("has-save-warning");
     return false;
   }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ schema: 1, leads }));
     refs.saveWarning.hidden = true;
+    refs.retrySaveStatus.hidden = true;
+    refs.retrySaveStatus.textContent = "";
     document.body.classList.remove("has-save-warning");
     return true;
   } catch {
     storageAvailable = false;
     showStorageIssue();
     refs.saveWarning.hidden = false;
+    refs.retrySaveButton.hidden = !canRetrySave;
     document.body.classList.add("has-save-warning");
     return false;
+  }
+}
+
+function retrySave() {
+  if (!canRetrySave) return;
+  storageAvailable = true;
+  if (persist()) {
+    showSavedNotice();
+    announce("Changes saved in this browser.");
+    revealAndFocus(refs.pipelineTitle, "start");
+  } else {
+    refs.retrySaveStatus.textContent = "Still not saved. Export a backup before leaving.";
+    refs.retrySaveStatus.hidden = false;
   }
 }
 
@@ -218,6 +238,7 @@ function load() {
   if (raw === null) {
     leads = demoLeads();
     firstVisit = true;
+    canRetrySave = true;
     persist();
     return;
   }
@@ -225,6 +246,7 @@ function load() {
     const payload = JSON.parse(raw);
     if (!validPayload(payload)) throw new Error("Invalid backup format");
     leads = payload.leads;
+    canRetrySave = true;
   } catch {
     storageAvailable = false;
     leads = [];
@@ -772,6 +794,7 @@ function importBackup() {
   refs.repeatPanel.hidden = true;
   refs.repeatLeadId.value = "";
   storageAvailable = true;
+  canRetrySave = true;
   const saved = persist();
   if (saved) {
     showSavedNotice();
@@ -795,6 +818,7 @@ function startFresh() {
   try {
     localStorage.removeItem(STORAGE_KEY);
     storageAvailable = true;
+    canRetrySave = true;
     leads = [];
     refs.quotePanel.hidden = true;
     refs.quoteLeadId.value = "";
@@ -888,6 +912,7 @@ function init() {
   refs.importFile.addEventListener("change", previewImport);
   refs.importButton.addEventListener("click", importBackup);
   refs.startFreshButton.addEventListener("click", startFresh);
+  refs.retrySaveButton.addEventListener("click", retrySave);
 }
 
 init();

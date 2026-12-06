@@ -49,7 +49,11 @@
 
         <div id="saveWarning" class="save-warning" role="alert" hidden>
           <p><strong>Changes were not saved in this browser.</strong> They are only in this tab and may disappear when it closes.</p>
-          <a href="#your-data">Export a backup before leaving</a>
+          <div class="save-warning-actions">
+            <button id="retrySaveButton" type="button" class="secondary-button" hidden>Retry save</button>
+            <a href="#your-data">Export a backup before leaving</a>
+          </div>
+          <p id="retrySaveStatus" hidden></p>
         </div>
 
         <details id="gettingStarted" class="getting-started">
