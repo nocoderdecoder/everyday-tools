@@ -8,6 +8,8 @@ Keyboard users can skip the navigation and land focus on the workspace. Backup a
 
 If browser storage rejects a save after the workspace was read safely, the warning offers Retry save. A successful retry keeps the current session changes after reload; if it still fails, export a backup before leaving. Retry is withheld when stored data is unreadable, so that data is not overwritten accidentally.
 
+An incorrect sample request can be deleted from its Edit details form after confirmation. This also removes its quote, job, and repeat reminder from the current browser workspace; existing exported backup files are unchanged.
+
 ## Open the projects
 
 - Open [app/index.html](app/index.html) to explore the Service Business OS prototype. It is a browser-local demo; use example information rather than real customer records.

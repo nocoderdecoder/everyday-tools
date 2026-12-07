@@ -11,6 +11,7 @@ This is a design for the first real-customer version of Service Business OS, not
 | A save fails | A persistent warning says changes are only in this tab and links to backup export. If the workspace was read safely, the owner can retry the write; the in-memory requests remain exportable. | Closing or reloading before a successful retry or export loses those changes; the prototype does not automatically retry. Retry is unavailable when saved data is unreadable. |
 | Export | A JSON file contains the requests and an export time. | The owner must keep the downloaded file safe. |
 | Import | The file is checked, then its name, export time when available, request counts, and replacement count are shown before confirmation. | Import replaces the whole list; it does not merge or undo. |
+| Delete a request | The owner opens Edit details and confirms removal of the request and its linked quote, job, and repeat reminder from this browser. | There is no undo in the current workspace; earlier exported backups still contain their old copies. This is not a hosted deletion or retention policy. |
 | Unreadable saved data | The app avoids overwriting it and offers backup import or Start fresh. | Recovery depends on an earlier valid export. |
 
 The original Everyday Tools collection has separate browser data. Its storage keys and backup format are outside this product's migration plan.

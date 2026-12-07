@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-07 — remove a mistaken request
+
+- Edit details now offers Delete request for an existing sample request. A confirmation names the customer and explains that its quote, job, and repeat reminder are removed too. Cancel keeps the request; confirmation updates the overview and saved browser state. Earlier exported backups are unchanged and can be used to recover a mistaken deletion.
+- Added headless coverage for keyboard confirmation, canceling safely, due-count and booked-visit updates, persistence after reload, and preservation of original Everyday Tools data. All eleven workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless edit-form screenshots at 375×812, 768×1024, and 1440×900 with a long customer name and dense notes. The action remained inside the panel with no horizontal overflow or clipped controls.
+- Next milestone: manual screen-reader review of the inquiry-to-repeat, deletion, and backup paths. Real-data deletion and retention rules remain a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-06 — retry a failed browser save safely
 
 - A failed browser save now offers Retry save when the workspace was read safely. If the write succeeds, the warning clears and the current session survives reload. If it still fails, the warning stays and points to backup export. Retry stays unavailable when saved data is unreadable, protecting the original bytes until import or Start fresh is confirmed.
