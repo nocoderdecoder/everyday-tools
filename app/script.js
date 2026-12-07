@@ -24,6 +24,7 @@ const refs = {
   formError: document.querySelector("#formError"),
   saveLeadButton: document.querySelector("#saveLeadButton"),
   cancelEditButton: document.querySelector("#cancelEditButton"),
+  deleteLeadButton: document.querySelector("#deleteLeadButton"),
   leadSearch: document.querySelector("#leadSearch"),
   leadList: document.querySelector("#leadList"),
   pipelineCount: document.querySelector("#pipelineCount"),
@@ -491,6 +492,7 @@ function resetForm() {
   refs.formTitle.textContent = "Add an inquiry";
   refs.saveLeadButton.textContent = "Save inquiry";
   refs.cancelEditButton.hidden = true;
+  refs.deleteLeadButton.hidden = true;
   clearFormError();
 }
 
@@ -559,9 +561,32 @@ function editLead(lead) {
   refs.formTitle.textContent = `Edit ${lead.customerName}`;
   refs.saveLeadButton.textContent = "Save changes";
   refs.cancelEditButton.hidden = false;
+  refs.deleteLeadButton.hidden = false;
   clearFormError();
   revealAndFocus(refs.customerName);
   announce(`Editing ${lead.customerName}.`);
+}
+
+function deleteLead() {
+  const lead = leads.find((item) => item.id === refs.leadId.value);
+  if (!lead) return;
+  if (!window.confirm(`Delete ${lead.customerName}'s request, including any quote, job, or repeat reminder, from this browser? This cannot be undone unless you exported a backup. Existing backup files will not change.`)) {
+    announce(`Deletion canceled for ${lead.customerName}.`);
+    return;
+  }
+  leads = leads.filter((item) => item.id !== lead.id);
+  for (const [panel, idField] of [[refs.quotePanel, refs.quoteLeadId], [refs.jobPanel, refs.jobLeadId], [refs.repeatPanel, refs.repeatLeadId]]) {
+    panel.hidden = true;
+    idField.value = "";
+  }
+  const saved = persist();
+  refs.leadSearch.value = "";
+  activeStatus = "all";
+  updateFilters();
+  render();
+  resetForm();
+  revealAndFocus(refs.pipelineTitle, "start");
+  if (saved) announce(`${lead.customerName}'s request deleted.`);
 }
 
 function handleLeadAction(event) {
@@ -881,6 +906,7 @@ function init() {
     returnToLead(leadId);
     announce("Edit canceled.");
   });
+  refs.deleteLeadButton.addEventListener("click", deleteLead);
   refs.leadSearch.addEventListener("input", render);
   refs.emptyResetButton.addEventListener("click", () => showPipeline("all"));
   refs.overviewPanel.addEventListener("click", (event) => {

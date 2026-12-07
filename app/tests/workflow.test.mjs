@@ -162,6 +162,44 @@ test("overview surfaces every open request missing a follow-up date", async (t) 
   assert.equal(await page.locator(".lead-card").count(), 3);
 });
 
+test("deleting a request needs confirmation and updates due work and visits", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => localStorage.setItem("dailyFocus", '["Keep original tools data"]'));
+  await page.getByRole("button", { name: "Edit details for Morgan Ellis" }).click();
+  const remove = page.getByRole("button", { name: "Delete request" });
+  assert.equal(await remove.isVisible(), true);
+
+  page.once("dialog", (dialog) => {
+    assert.match(dialog.message(), /Morgan Ellis.*including any quote, job, or repeat reminder/);
+    dialog.dismiss();
+  });
+  await remove.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator(".lead-card").count(), 3);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")).leads.length), 3);
+  assert.equal(await remove.evaluate((button) => document.activeElement === button), true);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await remove.click();
+  assert.equal(await page.getByRole("heading", { name: "Morgan Ellis" }).count(), 0);
+  assert.equal(await page.locator("#dueCount").textContent(), "0");
+  assert.equal(await page.locator("#dueList").textContent(), "No follow-ups due right now.");
+  await assertFocusedInViewport(page, "#pipelineTitle");
+  assert.equal(await page.locator("#deleteLeadButton").isHidden(), true);
+
+  await page.getByRole("button", { name: "Edit details for Priya Shah" }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete request" }).click();
+  assert.equal(await page.locator("#visitList").textContent(), "No visits booked yet.");
+  await page.reload();
+  const saved = await page.evaluate(() => ({
+    requests: JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")).leads.map((lead) => lead.customerName),
+    originalTools: localStorage.getItem("dailyFocus"),
+  }));
+  assert.deepEqual(saved.requests, ["Avery Jones"]);
+  assert.equal(saved.originalTools, '["Keep original tools data"]');
+});
+
 test("booking a job retires its inquiry follow-up without hiding repeat work", async (t) => {
   const page = await openWorkspace(t);
   await page.evaluate(() => localStorage.setItem("serviceBusinessOS.leads.v1", JSON.stringify({ schema: 1, leads: [] })));
