@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-08 — undo a deleted sample request
+
+- Deleting a request now shows a focused Undo delete action. It restores the most recently deleted request, including its quote, job, and reminder, to its original list position and saved browser state. Undo ends on tab reload, another deletion, or workspace replacement; earlier exported backups remain unchanged.
+- Extended headless workflow coverage for restoration, latest-deletion behavior, reload, and confirmed backup import. All eleven workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with a long sample name. The notice and focused button remained in the panel with no horizontal overflow or clipping.
+- Next milestone: manual screen-reader review of the inquiry-to-repeat, deletion, and backup paths. Real-data deletion and retention rules remain a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-07 — remove a mistaken request
 
 - Edit details now offers Delete request for an existing sample request. A confirmation names the customer and explains that its quote, job, and repeat reminder are removed too. Cancel keeps the request; confirmation updates the overview and saved browser state. Earlier exported backups are unchanged and can be used to recover a mistaken deletion.
