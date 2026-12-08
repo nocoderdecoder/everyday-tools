@@ -28,6 +28,9 @@ const refs = {
   leadSearch: document.querySelector("#leadSearch"),
   leadList: document.querySelector("#leadList"),
   pipelineCount: document.querySelector("#pipelineCount"),
+  undoDeleteNotice: document.querySelector("#undoDeleteNotice"),
+  undoDeleteMessage: document.querySelector("#undoDeleteMessage"),
+  undoDeleteButton: document.querySelector("#undoDeleteButton"),
   emptyState: document.querySelector("#emptyState"),
   emptyTitle: document.querySelector("#emptyTitle"),
   emptyMessage: document.querySelector("#emptyMessage"),
@@ -87,6 +90,7 @@ let activeStatus = "all";
 let storageAvailable = true;
 let canRetrySave = false;
 let pendingImport = null;
+let lastDeletedLead = null;
 let firstVisit = false;
 
 function localIsoDate(date = new Date()) {
@@ -570,10 +574,11 @@ function editLead(lead) {
 function deleteLead() {
   const lead = leads.find((item) => item.id === refs.leadId.value);
   if (!lead) return;
-  if (!window.confirm(`Delete ${lead.customerName}'s request, including any quote, job, or repeat reminder, from this browser? This cannot be undone unless you exported a backup. Existing backup files will not change.`)) {
+  if (!window.confirm(`Delete ${lead.customerName}'s request, including any quote, job, or repeat reminder, from this browser? You can undo this deletion until the tab reloads or another request is deleted. Existing backup files will not change.`)) {
     announce(`Deletion canceled for ${lead.customerName}.`);
     return;
   }
+  lastDeletedLead = { lead, index: leads.indexOf(lead) };
   leads = leads.filter((item) => item.id !== lead.id);
   for (const [panel, idField] of [[refs.quotePanel, refs.quoteLeadId], [refs.jobPanel, refs.jobLeadId], [refs.repeatPanel, refs.repeatLeadId]]) {
     panel.hidden = true;
@@ -585,8 +590,31 @@ function deleteLead() {
   updateFilters();
   render();
   resetForm();
-  revealAndFocus(refs.pipelineTitle, "start");
-  if (saved) announce(`${lead.customerName}'s request deleted.`);
+  refs.undoDeleteMessage.textContent = `${lead.customerName}'s request deleted. Undo is available until this tab reloads, another request is deleted, or the workspace is replaced.`;
+  refs.undoDeleteNotice.hidden = false;
+  revealAndFocus(refs.undoDeleteButton);
+  if (!saved) announce("Deletion is only in this tab. Export a backup or retry saving before leaving.");
+}
+
+function clearDeletedLead() {
+  lastDeletedLead = null;
+  refs.undoDeleteNotice.hidden = true;
+  refs.undoDeleteMessage.textContent = "";
+}
+
+function undoDelete() {
+  if (!lastDeletedLead) return;
+  const { lead, index } = lastDeletedLead;
+  if (leads.some((item) => item.id === lead.id)) return clearDeletedLead();
+  leads.splice(Math.min(index, leads.length), 0, lead);
+  clearDeletedLead();
+  const saved = persist();
+  refs.leadSearch.value = "";
+  activeStatus = "all";
+  updateFilters();
+  render();
+  returnToLead(lead.id);
+  if (saved) announce(`${lead.customerName}'s request restored.`);
 }
 
 function handleLeadAction(event) {
@@ -812,6 +840,7 @@ function importBackup() {
     return;
   }
   leads = payload.leads;
+  clearDeletedLead();
   refs.quotePanel.hidden = true;
   refs.quoteLeadId.value = "";
   refs.jobPanel.hidden = true;
@@ -845,6 +874,7 @@ function startFresh() {
     storageAvailable = true;
     canRetrySave = true;
     leads = [];
+    clearDeletedLead();
     refs.quotePanel.hidden = true;
     refs.quoteLeadId.value = "";
     refs.jobPanel.hidden = true;
@@ -907,6 +937,7 @@ function init() {
     announce("Edit canceled.");
   });
   refs.deleteLeadButton.addEventListener("click", deleteLead);
+  refs.undoDeleteButton.addEventListener("click", undoDelete);
   refs.leadSearch.addEventListener("input", render);
   refs.emptyResetButton.addEventListener("click", () => showPipeline("all"));
   refs.overviewPanel.addEventListener("click", (event) => {

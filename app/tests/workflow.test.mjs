@@ -184,19 +184,35 @@ test("deleting a request needs confirmation and updates due work and visits", as
   assert.equal(await page.getByRole("heading", { name: "Morgan Ellis" }).count(), 0);
   assert.equal(await page.locator("#dueCount").textContent(), "0");
   assert.equal(await page.locator("#dueList").textContent(), "No follow-ups due right now.");
-  await assertFocusedInViewport(page, "#pipelineTitle");
+  assert.match(await page.locator("#undoDeleteMessage").textContent(), /Morgan Ellis.*Undo is available/);
+  await assertFocusedInViewport(page, "#undoDeleteButton");
   assert.equal(await page.locator("#deleteLeadButton").isHidden(), true);
+
+  await page.getByRole("button", { name: "Undo delete" }).click();
+  assert.equal(await page.getByRole("heading", { name: "Morgan Ellis" }).count(), 1);
+  assert.equal(await page.locator("#dueCount").textContent(), "1");
+  assert.equal(await page.locator("#undoDeleteNotice").isHidden(), true);
+  await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-1"]');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")).leads.length), 3);
 
   await page.getByRole("button", { name: "Edit details for Priya Shah" }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete request" }).click();
   assert.equal(await page.locator("#visitList").textContent(), "No visits booked yet.");
+  assert.match(await page.locator("#undoDeleteMessage").textContent(), /Priya Shah.*Undo is available/);
+  await page.getByRole("button", { name: "Edit details for Avery Jones" }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete request" }).click();
+  assert.match(await page.locator("#undoDeleteMessage").textContent(), /Avery Jones.*Undo is available/);
+  await page.getByRole("button", { name: "Undo delete" }).click();
+  assert.equal(await page.getByRole("heading", { name: "Priya Shah" }).count(), 0);
   await page.reload();
+  assert.equal(await page.locator("#undoDeleteNotice").isHidden(), true);
   const saved = await page.evaluate(() => ({
     requests: JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")).leads.map((lead) => lead.customerName),
     originalTools: localStorage.getItem("dailyFocus"),
   }));
-  assert.deepEqual(saved.requests, ["Avery Jones"]);
+  assert.deepEqual(saved.requests, ["Morgan Ellis", "Avery Jones"]);
   assert.equal(saved.originalTools, '["Keep original tools data"]');
 });
 
@@ -394,9 +410,15 @@ test("backup preview rejects invalid files and cancellation keeps current reques
   assert.match(await page.locator("#dataStatus").textContent(), /Import canceled/);
   assert.equal(await page.locator(".lead-card").count(), 4);
 
+  await page.getByRole("button", { name: "Edit details for Jordan Test" }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete request" }).click();
+  assert.equal(await page.locator("#undoDeleteNotice").isVisible(), true);
+
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Import backup" }).click();
   assert.equal(await page.locator(".lead-card").count(), 3);
+  assert.equal(await page.locator("#undoDeleteNotice").isHidden(), true);
   await page.reload();
   assert.equal(await page.locator(".lead-card").count(), 3);
   assert.equal(await page.getByRole("heading", { name: "Jordan Test" }).count(), 0);
