@@ -865,6 +865,7 @@ function importBackup() {
   setDataStatus(saved
     ? `${leads.length} request${leads.length === 1 ? "" : "s"} imported. Export a new backup to keep a copy.`
     : `${leads.length} request${leads.length === 1 ? "" : "s"} loaded for this session only. Export a backup before leaving.`);
+  revealAndFocus(refs.pipelineTitle, "start");
 }
 
 function startFresh() {
@@ -887,6 +888,7 @@ function startFresh() {
     resetForm();
     render();
     setDataStatus(saved ? "Started fresh with an empty pipeline." : "Started an empty session, but browser storage is unavailable. Export a backup before leaving.");
+    revealAndFocus(refs.pipelineTitle, "start");
   } catch {
     setDataStatus("Could not clear the unreadable data in this browser.");
   }

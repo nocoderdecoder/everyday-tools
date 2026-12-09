@@ -419,6 +419,8 @@ test("backup preview rejects invalid files and cancellation keeps current reques
   await page.getByRole("button", { name: "Import backup" }).click();
   assert.equal(await page.locator(".lead-card").count(), 3);
   assert.equal(await page.locator("#undoDeleteNotice").isHidden(), true);
+  await assertFocusedInViewport(page, "#pipelineTitle");
+  assert.equal(await page.locator("#pipelineTitle").evaluate((heading) => heading.getBoundingClientRect().top >= 20 && getComputedStyle(heading).outlineStyle !== "none"), true);
   await page.reload();
   assert.equal(await page.locator(".lead-card").count(), 3);
   assert.equal(await page.getByRole("heading", { name: "Jordan Test" }).count(), 0);
@@ -459,6 +461,8 @@ test("unreadable saved data is preserved until a scoped reset is confirmed", asy
   assert.deepEqual(saved.prototype, { schema: 1, leads: [] });
   assert.equal(saved.originalTools, '["Keep the original tools"]');
   assert.equal(await page.getByRole("button", { name: "Start fresh" }).isHidden(), true);
+  await assertFocusedInViewport(page, "#pipelineTitle");
+  assert.equal(await page.locator("#pipelineTitle").evaluate((heading) => heading.getBoundingClientRect().top >= 20 && getComputedStyle(heading).outlineStyle !== "none"), true);
 });
 
 test("failed browser saves stay exportable without claiming success", async (t) => {
