@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-09 — visible focus after backup recovery
+
+- Confirmed backup import and Start fresh now move keyboard focus to the updated request list after their action buttons become disabled or hidden. The list heading has a visible focus outline and enough scroll space to keep it fully in view.
+- Added headless checks for focus and outline after both recovery paths. All eleven workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless import and reset screenshots at 375×812, 768×1024, and 1440×900. The focused heading and first requests or empty state stayed visible without horizontal overflow or clipping.
+- Next milestone: manual screen-reader review of the inquiry-to-repeat, deletion, and backup paths, then address any findings. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-08 — undo a deleted sample request
 
 - Deleting a request now shows a focused Undo delete action. It restores the most recently deleted request, including its quote, job, and reminder, to its original list position and saved browser state. Undo ends on tab reload, another deletion, or workspace replacement; earlier exported backups remain unchanged.
