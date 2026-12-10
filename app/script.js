@@ -38,9 +38,13 @@ const refs = {
   emptyResetButton: document.querySelector("#emptyResetButton"),
   newCount: document.querySelector("#newCount"),
   quotedCount: document.querySelector("#quotedCount"),
+  readyCount: document.querySelector("#readyCount"),
   dueCount: document.querySelector("#dueCount"),
   dueList: document.querySelector("#dueList"),
   visitList: document.querySelector("#visitList"),
+  readyToBookSection: document.querySelector("#readyToBookSection"),
+  readyToBookList: document.querySelector("#readyToBookList"),
+  viewReadyToBookButton: document.querySelector("#viewReadyToBookButton"),
   undatedSection: document.querySelector("#undatedSection"),
   undatedList: document.querySelector("#undatedList"),
   viewUndatedButton: document.querySelector("#viewUndatedButton"),
@@ -290,7 +294,7 @@ function buildLeadCard(lead) {
 
   const meta = makeElement("div", "lead-meta");
   meta.append(makeElement("span", "", lead.customerEmail || lead.customerPhone));
-  if (lead.followUpDate && ["new", "quoted"].includes(lead.status)) {
+  if (lead.followUpDate && ["new", "quoted"].includes(lead.status) && !isReadyToBook(lead)) {
     const due = lead.followUpDate <= localIsoDate();
     meta.append(makeElement("span", due ? "due-label" : "", `${due ? "Follow up due" : "Follow up"} ${readableDate(lead.followUpDate)}`));
   }
@@ -349,13 +353,17 @@ function buildLeadCard(lead) {
 }
 
 function followUpDueDate(lead, today) {
-  if (["new", "quoted"].includes(lead.status) && lead.followUpDate && lead.followUpDate <= today) return lead.followUpDate;
+  if (["new", "quoted"].includes(lead.status) && !isReadyToBook(lead) && lead.followUpDate && lead.followUpDate <= today) return lead.followUpDate;
   if (lead.job?.repeatDate && lead.job.repeatDate <= today) return lead.job.repeatDate;
   return "";
 }
 
 function needsFollowUpDate(lead) {
-  return (lead.status === "new" || lead.status === "quoted") && !lead.followUpDate;
+  return (lead.status === "new" || lead.status === "quoted") && !isReadyToBook(lead) && !lead.followUpDate;
+}
+
+function isReadyToBook(lead) {
+  return lead.status === "quoted" && lead.quote?.status === "accepted" && !lead.job;
 }
 
 function overviewItem(lead, detail) {
@@ -373,6 +381,7 @@ function renderOverview(due, today) {
     followUpDueDate(a, today).localeCompare(followUpDueDate(b, today)) || a.customerName.localeCompare(b.customerName));
   const visits = leads.filter((lead) => lead.job?.status === "scheduled")
     .sort((a, b) => a.job.scheduledDate.localeCompare(b.job.scheduledDate) || a.customerName.localeCompare(b.customerName));
+  const ready = leads.filter(isReadyToBook).sort((a, b) => a.customerName.localeCompare(b.customerName));
   const undated = leads.filter(needsFollowUpDate).sort((a, b) => a.customerName.localeCompare(b.customerName));
   refs.dueList.replaceChildren(...sortedDue.slice(0, 3).map((lead) => {
     const date = followUpDueDate(lead, today);
@@ -387,6 +396,9 @@ function renderOverview(due, today) {
   if (!visits.length) refs.visitList.append(makeElement("li", "overview-empty", "No visits booked yet."));
   refs.viewDueButton.hidden = sortedDue.length <= 3;
   refs.viewBookedButton.hidden = visits.length <= 3;
+  refs.readyToBookSection.hidden = ready.length === 0;
+  refs.readyToBookList.replaceChildren(...ready.slice(0, 3).map((lead) => overviewItem(lead, `${lead.serviceType} · Quote accepted; schedule visit`)));
+  refs.viewReadyToBookButton.hidden = ready.length <= 3;
   refs.undatedSection.hidden = undated.length === 0;
   refs.undatedList.replaceChildren(...undated.slice(0, 3).map((lead) => overviewItem(lead, `${lead.serviceType} · No follow-up date set`)));
   refs.viewUndatedButton.hidden = undated.length <= 3;
@@ -397,12 +409,13 @@ function render() {
   const due = leads.filter((lead) => followUpDueDate(lead, today));
   refs.newCount.textContent = String(leads.filter((lead) => lead.status === "new").length);
   refs.quotedCount.textContent = String(leads.filter((lead) => lead.quote?.status === "sent").length);
+  refs.readyCount.textContent = String(leads.filter(isReadyToBook).length);
   refs.dueCount.textContent = String(due.length);
   renderOverview(due, today);
 
   const query = refs.leadSearch.value.trim().toLocaleLowerCase();
   const visible = leads.filter((lead) => {
-    const statusMatch = activeStatus === "all" || (activeStatus === "due" ? Boolean(followUpDueDate(lead, today)) : activeStatus === "undated" ? needsFollowUpDate(lead) : lead.status === activeStatus);
+    const statusMatch = activeStatus === "all" || (activeStatus === "due" ? Boolean(followUpDueDate(lead, today)) : activeStatus === "ready" ? isReadyToBook(lead) : activeStatus === "undated" ? needsFollowUpDate(lead) : lead.status === activeStatus);
     const searchable = `${lead.customerName} ${lead.serviceType} ${lead.leadNotes} ${lead.customerEmail} ${lead.customerPhone} ${lead.quote?.scope || ""}`.toLocaleLowerCase();
     return statusMatch && searchable.includes(query);
   }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -424,6 +437,9 @@ function render() {
   } else if (activeStatus === "undated") {
     refs.emptyTitle.textContent = "No requests missing dates.";
     refs.emptyMessage.textContent = "Every open inquiry has a follow-up date.";
+  } else if (activeStatus === "ready") {
+    refs.emptyTitle.textContent = "No accepted quotes waiting to book.";
+    refs.emptyMessage.textContent = "Accepted quotes will appear here until you schedule their visits.";
   } else {
     refs.emptyTitle.textContent = activeStatus === "booked" ? "No booked jobs." : "No requests in this stage.";
     refs.emptyMessage.textContent = "Choose another status or show all requests.";
@@ -948,6 +964,7 @@ function init() {
   });
   refs.viewDueButton.addEventListener("click", () => showPipeline("due"));
   refs.viewBookedButton.addEventListener("click", () => showPipeline("booked"));
+  refs.viewReadyToBookButton.addEventListener("click", () => showPipeline("ready"));
   refs.viewUndatedButton.addEventListener("click", () => showPipeline("undated"));
   refs.leadList.addEventListener("click", handleLeadAction);
   refs.quoteForm.addEventListener("submit", handleQuoteSubmit);

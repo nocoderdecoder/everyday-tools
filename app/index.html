@@ -84,6 +84,11 @@
             <strong id="quotedCount">0</strong>
             <small>Sent and awaiting a reply</small>
           </article>
+          <article class="metric">
+            <span>Ready to schedule</span>
+            <strong id="readyCount">0</strong>
+            <small>Accepted quotes to book</small>
+          </article>
           <article class="metric metric-accent">
             <span>Follow-ups due</span>
             <strong id="dueCount">0</strong>
@@ -96,7 +101,7 @@
             <div>
               <p class="eyebrow">Owner overview</p>
               <h2 id="nextUpTitle">What needs attention next</h2>
-              <p class="section-subtitle">Due follow-ups, booked visits, and requests needing a follow-up date.</p>
+              <p class="section-subtitle">Due follow-ups, accepted quotes to schedule, booked visits, and requests needing a follow-up date.</p>
             </div>
           </div>
           <div class="overview-grid">
@@ -109,6 +114,16 @@
               <h3>Booked visits</h3>
               <ul id="visitList" class="overview-list"></ul>
               <button id="viewBookedButton" class="overview-link" type="button" hidden>View all booked visits</button>
+            </div>
+          </div>
+          <div id="readyToBookSection" class="overview-missing" hidden>
+            <div>
+              <h3>Ready to schedule</h3>
+              <p>Accepted quotes waiting for a visit date.</p>
+            </div>
+            <div>
+              <ul id="readyToBookList" class="overview-list"></ul>
+              <button id="viewReadyToBookButton" class="overview-link" type="button" hidden>View all ready to schedule</button>
             </div>
           </div>
           <div id="undatedSection" class="overview-missing" hidden>
@@ -147,6 +162,7 @@
                 <div class="filter-row">
                   <button type="button" class="filter is-active" data-status="all" aria-pressed="true">All</button>
                   <button type="button" class="filter" data-status="due" aria-pressed="false">Due</button>
+                  <button type="button" class="filter" data-status="ready" aria-pressed="false">To book</button>
                   <button type="button" class="filter" data-status="undated" aria-pressed="false">No date</button>
                   <button type="button" class="filter" data-status="new" aria-pressed="false">New</button>
                   <button type="button" class="filter" data-status="quoted" aria-pressed="false">Quoted</button>

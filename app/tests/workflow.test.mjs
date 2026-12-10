@@ -234,15 +234,25 @@ test("booking a job retires its inquiry follow-up without hiding repeat work", a
   await page.locator("#quoteScope").fill("Standard home cleaning visit.");
   await page.locator("#quoteStatus").selectOption("accepted");
   await page.getByRole("button", { name: "Save quote" }).click();
-  assert.equal(await page.locator("#dueCount").textContent(), "1");
+  assert.equal(await page.locator("#dueCount").textContent(), "0");
+  assert.equal(await page.locator("#readyCount").textContent(), "1");
+  assert.equal(await page.locator("#dueList").textContent(), "No follow-ups due right now.");
+  assert.equal(await page.locator("#readyToBookSection").isVisible(), true);
+  assert.match(await page.locator("#readyToBookList").textContent(), /Alex Sample.*Quote accepted; schedule visit/);
+  assert.doesNotMatch(await page.locator(".lead-card").textContent(), /Follow up due/);
 
   await page.getByRole("button", { name: "Schedule job for Alex Sample" }).click();
   await page.locator("#jobDate").fill(dateOffset(7));
   await page.getByRole("button", { name: "Save job" }).click();
   assert.equal(await page.locator("#dueCount").textContent(), "0");
   assert.equal(await page.locator("#dueList").textContent(), "No follow-ups due right now.");
+  assert.equal(await page.locator("#readyToBookSection").isHidden(), true);
+  assert.equal(await page.locator("#readyCount").textContent(), "0");
   assert.match(await page.locator("#visitList").textContent(), /Alex Sample/);
   assert.doesNotMatch(await page.locator(".lead-card").textContent(), /Follow up due/);
+  await page.getByRole("button", { name: "To book" }).click();
+  assert.equal(await page.getByRole("heading", { name: "No accepted quotes waiting to book." }).isVisible(), true);
+  await page.getByRole("button", { name: "Show all requests" }).click();
   await page.getByRole("button", { name: "Due", exact: true }).click();
   assert.equal(await page.locator(".lead-card").count(), 0);
   await page.getByRole("button", { name: "All", exact: true }).click();
@@ -255,6 +265,38 @@ test("booking a job retires its inquiry follow-up without hiding repeat work", a
   assert.match(await page.locator("#dueList").textContent(), /Repeat follow-up/);
   await page.getByRole("button", { name: "Due", exact: true }).click();
   assert.equal(await page.locator(".lead-card").count(), 1);
+});
+
+test("accepted quotes without follow-up dates stay visible until booked", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => {
+    const key = "serviceBusinessOS.leads.v1";
+    const payload = JSON.parse(localStorage.getItem(key));
+    payload.leads = Array.from({ length: 4 }, (_, index) => ({
+      ...payload.leads[1], id: `ready-${index}`, customerName: `Long Sample Cleaning Customer ${index + 1}`,
+      followUpDate: "", quote: { ...payload.leads[1].quote, status: "accepted" }, job: null,
+    }));
+    localStorage.setItem(key, JSON.stringify(payload));
+  });
+  await page.reload();
+  assert.equal(await page.locator("#dueCount").textContent(), "0");
+  assert.equal(await page.locator("#readyCount").textContent(), "4");
+  assert.equal(await page.locator("#undatedSection").isHidden(), true);
+  assert.equal(await page.locator("#readyToBookList button").count(), 3);
+  assert.equal(await page.locator("#viewReadyToBookButton").isVisible(), true);
+  await page.locator("#viewReadyToBookButton").click();
+  await assertFocusedInViewport(page, "#pipelineTitle");
+  assert.equal(await page.getByRole("button", { name: "To book" }).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator(".lead-card").count(), 4);
+  assert.doesNotMatch(await page.locator("#leadList").textContent(), /No follow-up date set/);
+  await page.locator("#readyToBookList button").first().click();
+  await assertFocusedInViewport(page, '.lead-card[data-lead-id="ready-0"]');
+  await page.getByRole("button", { name: "Schedule job for Long Sample Cleaning Customer 1" }).click();
+  await page.locator("#jobDate").fill(dateOffset(7));
+  await page.getByRole("button", { name: "Save job" }).click();
+  assert.equal(await page.locator("#readyToBookList button").count(), 3);
+  assert.doesNotMatch(await page.locator("#readyToBookList").textContent(), /Customer 1/);
+  assert.match(await page.locator("#visitList").textContent(), /Customer 1/);
 });
 
 test("skip link focuses the workspace and backup messages use one live region", async (t) => {
