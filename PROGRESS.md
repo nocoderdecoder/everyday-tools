@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-10 — accepted quotes stay on the owner's radar
+
+- The overview now shows accepted quotes that still need a visit date. A Ready to schedule count and To book filter lead to those requests, including accepted quotes with no follow-up date. Once a quote is accepted, its inquiry follow-up leaves Due and No date because scheduling is the next action; booking moves it to booked visits.
+- Added headless checks for the accepted-to-booked handoff, an undated accepted quote, four waiting quotes, overview shortcuts, and the filter. All twelve workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless summary, overview, and filtered-list screenshots at 375×812, 768×1024, and 1440×900 with long sample names. Counts, controls, and cards remained readable with no horizontal overflow or clipped actions.
+- Next milestone: manual screen-reader review of the inquiry-to-repeat, deletion, and backup paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-09 — visible focus after backup recovery
 
 - Confirmed backup import and Start fresh now move keyboard focus to the updated request list after their action buttons become disabled or hidden. The list heading has a visible focus outline and enough scroll space to keep it fully in view.
