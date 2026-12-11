@@ -299,6 +299,35 @@ test("accepted quotes without follow-up dates stay visible until booked", async 
   assert.match(await page.locator("#visitList").textContent(), /Customer 1/);
 });
 
+test("booked request cards distinguish overdue, today, and future visits", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(([past, today, future]) => {
+    const key = "serviceBusinessOS.leads.v1";
+    const payload = JSON.parse(localStorage.getItem(key));
+    payload.leads = [past, today, future].map((date, index) => ({
+      ...payload.leads[2], id: `visit-${index}`, customerName: `Long Sample Visit Customer ${index + 1}`,
+      job: { scheduledDate: date, status: "scheduled" },
+    }));
+    localStorage.setItem(key, JSON.stringify(payload));
+  }, [dateOffset(-2), dateOffset(0), dateOffset(2)]);
+  await page.reload();
+  const pastCard = page.locator('.lead-card[data-lead-id="visit-0"]');
+  const todayCard = page.locator('.lead-card[data-lead-id="visit-1"]');
+  const futureCard = page.locator('.lead-card[data-lead-id="visit-2"]');
+  assert.match(await pastCard.locator(".job-summary").textContent(), /Visit overdue since/);
+  assert.match(await todayCard.locator(".job-summary").textContent(), /Visit today/);
+  assert.match(await futureCard.locator(".job-summary").textContent(), /Booked for/);
+  assert.equal(await pastCard.locator(".job-summary").evaluate((item) => item.classList.contains("due-label")), true);
+  assert.equal(await todayCard.locator(".job-summary").evaluate((item) => item.classList.contains("due-label")), true);
+  assert.equal(await futureCard.locator(".job-summary").evaluate((item) => item.classList.contains("due-label")), false);
+  assert.match(await page.locator("#visitList").textContent(), /Visit overdue since.*Visit today.*Visit/);
+
+  await page.getByRole("button", { name: "Mark job completed for Long Sample Visit Customer 1" }).click();
+  assert.match(await pastCard.locator(".job-summary").textContent(), /Completed/);
+  assert.equal(await pastCard.locator(".job-summary").evaluate((item) => item.classList.contains("due-label")), false);
+  assert.doesNotMatch(await page.locator("#visitList").textContent(), /Customer 1/);
+});
+
 test("skip link focuses the workspace and backup messages use one live region", async (t) => {
   const page = await openWorkspace(t);
   await page.keyboard.press("Tab");

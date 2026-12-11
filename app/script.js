@@ -310,7 +310,12 @@ function buildLeadCard(lead) {
     card.append(quote);
   }
   if (lead.job) {
-    const job = makeElement("p", "job-summary", `${lead.job.status === "completed" ? "Completed" : "Booked for"} ${readableDate(lead.job.scheduledDate)}`);
+    const visitDate = lead.job.scheduledDate;
+    const today = localIsoDate();
+    const needsAttention = lead.job.status === "scheduled" && visitDate <= today;
+    const label = lead.job.status === "completed" ? "Completed"
+      : visitDate < today ? "Visit overdue since" : visitDate === today ? "Visit today" : "Booked for";
+    const job = makeElement("p", needsAttention ? "job-summary due-label" : "job-summary", `${label} ${readableDate(visitDate)}`);
     card.append(job);
   }
   if (lead.job?.repeatDate) {

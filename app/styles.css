@@ -192,6 +192,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .quote-summary strong { font-size: .86rem; overflow-wrap: anywhere; }
 .quote-summary p { margin: 0; color: #40565b; font-size: .83rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .job-summary { margin: 10px 0 0; color: #286143; font-size: .85rem; font-weight: 750; overflow-wrap: anywhere; }
+.job-summary.due-label { color: var(--orange); }
 .repeat-summary { margin: 6px 0 0; color: var(--muted); font-size: .85rem; font-weight: 750; overflow-wrap: anywhere; }
 .repeat-summary.due-label { color: var(--orange); }
 .lead-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
