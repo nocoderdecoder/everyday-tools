@@ -10,6 +10,8 @@ If browser storage rejects a save after the workspace was read safely, the warni
 
 An incorrect sample request can be deleted from its Edit details form after confirmation. This also removes its quote, job, and repeat reminder from the current browser workspace. Undo delete restores the most recently deleted request until the tab reloads, another request is deleted, or the workspace is replaced. Existing exported backup files are unchanged.
 
+Booked request cards label visits scheduled for today or earlier, matching the owner overview. An overdue visit stays visible until it is rescheduled or marked completed.
+
 ## Open the projects
 
 - Open [app/index.html](app/index.html) to explore the Service Business OS prototype. It is a browser-local demo; use example information rather than real customer records.

@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-11 — clearer visit timing on request cards
+
+- Scheduled request cards now say when a visit is overdue or today, matching the owner overview. Future visits still say Booked for; completed visits keep their completion label. The overdue and today text is emphasized without relying on color alone.
+- Added headless coverage for past, current, and future visit dates and the transition to completed. All thirteen workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with long sample names and dense notes. Date labels and actions stayed inside each card with no horizontal overflow or clipping.
+- Next milestone: manual screen-reader review of the inquiry-to-repeat, deletion, and backup paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-10 — accepted quotes stay on the owner's radar
 
 - The overview now shows accepted quotes that still need a visit date. A Ready to schedule count and To book filter lead to those requests, including accepted quotes with no follow-up date. Once a quote is accepted, its inquiry follow-up leaves Due and No date because scheduling is the next action; booking moves it to booked visits.
